@@ -1,0 +1,273 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 text-white">
+    <div class="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <h1 class="text-4xl font-bold tracking-tight sm:text-6xl">StyleSphere</h1>
+            <p class="mt-6 text-lg leading-8 text-purple-100">Discover the latest fashion trends and express your unique style</p>
+            <div class="mt-10 flex items-center justify-center gap-x-6">
+                <a href="#products" class="rounded-md bg-white px-6 py-3 text-sm font-semibold text-purple-600 shadow-sm hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Shop Now</a>
+                <a href="#categories" class="text-sm font-semibold leading-6 text-white">Explore Categories <span aria-hidden="true">→</span></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Products Section -->
+<div class="bg-gradient-to-br from-white/80 to-purple-50/80 backdrop-blur-sm" id="products">
+    <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:max-w-7xl lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">New Arrivals</h2>
+            <p class="mt-4 text-lg text-gray-600">Discover our latest collection of trendy fashion items</p>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
+            {% if products %}
+                {% for product in products %}
+                <div class="group relative bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                    <div class="aspect-h-1 aspect-w-1 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-gray-100 to-gray-200 lg:aspect-none group-hover:opacity-90 lg:h-80">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="h-full w-full object-cover object-center lg:h-full lg:w-full transition-transform duration-300 group-hover:scale-110">
+                        {% else %}
+                            <img src="{% static 'images/placeholder.png' %}" alt="No image" class="h-full w-full object-cover object-center lg:h-full lg:w-full transition-transform duration-300 group-hover:scale-110">
+                        {% endif %}
+                    </div>
+                    <div class="p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-2">
+                                <a href="{% url 'product_detail' product.slug %}" class="hover:text-purple-600 transition-colors">{{ product.name }}</a>
+                            </h3>
+                            <p class="text-sm text-purple-600 font-medium">{{ product.category.name }}</p>
+                        </div>
+                        <div class="flex items-center justify-between mt-4">
+                            <p class="text-2xl font-bold text-gray-900">${{ product.price }}</p>
+                            <a href="{% url 'product_detail' product.slug %}" class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold rounded-full hover:from-purple-700 hover:to-pink-700 transition-all duration-300 transform hover:scale-105">View Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- Demo Fashion Products -->
+                <div class="group relative bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                    <div class="aspect-h-1 aspect-w-1 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-pink-100 to-red-100 lg:aspect-none group-hover:opacity-90 lg:h-80">
+                        <img src="{% static 'images/dress1.jpg' %}" alt="Red Dress" class="h-full w-full object-cover object-center lg:h-full lg:w-full transition-transform duration-300 group-hover:scale-110">
+                    </div>
+                    <div class="p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-2">Red Summer Dress</h3>
+                            <p class="text-sm text-purple-600 font-medium">Dresses</p>
+                            
+                            <!-- Color Selection -->
+                            <div class="mt-3">
+                                <p class="text-sm text-gray-600 mb-2">Choose Color:</p>
+                                <div class="flex space-x-2">
+                                    <button class="w-6 h-6 rounded-full bg-red-500 border-2 border-gray-300 hover:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-500" data-color="red" title="Red"></button>
+                                    <button class="w-6 h-6 rounded-full bg-pink-500 border-2 border-gray-300 hover:border-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-500" data-color="pink" title="Pink"></button>
+                                    <button class="w-6 h-6 rounded-full bg-blue-500 border-2 border-gray-300 hover:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500" data-color="blue" title="Blue"></button>
+                                </div>
+                            </div>
+                            
+                            <!-- Quantity Selection -->
+                            <div class="mt-3">
+                                <p class="text-sm text-gray-600 mb-2">Quantity:</p>
+                                <div class="flex items-center space-x-2">
+                                    <button class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-gray-600 font-bold" onclick="decreaseQuantity('dress1')">-</button>
+                                    <span id="quantity-dress1" class="w-8 text-center font-semibold">1</span>
+                                    <button class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-gray-600 font-bold" onclick="increaseQuantity('dress1')">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between mt-4">
+                            <p class="text-2xl font-bold text-gray-900">$49.99</p>
+                            <button onclick="addToCart('dress1', 'Red Summer Dress', 49.99, 'red')" class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold rounded-full hover:from-purple-700 hover:to-pink-700 transition-all duration-300 transform hover:scale-105">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="group relative bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                    <div class="aspect-h-1 aspect-w-1 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-blue-100 to-indigo-100 lg:aspect-none group-hover:opacity-90 lg:h-80">
+                        <img src="{% static 'images/dress2.jpg' %}" alt="Blue Dress" class="h-full w-full object-cover object-center lg:h-full lg:w-full transition-transform duration-300 group-hover:scale-110">
+                    </div>
+                    <div class="p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-2">Blue Party Dress</h3>
+                            <p class="text-sm text-purple-600 font-medium">Dresses</p>
+                            
+                            <!-- Color Selection -->
+                            <div class="mt-3">
+                                <p class="text-sm text-gray-600 mb-2">Choose Color:</p>
+                                <div class="flex space-x-2">
+                                    <button class="w-6 h-6 rounded-full bg-blue-500 border-2 border-gray-300 hover:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500" data-color="blue" title="Blue"></button>
+                                    <button class="w-6 h-6 rounded-full bg-purple-500 border-2 border-gray-300 hover:border-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-500" data-color="purple" title="Purple"></button>
+                                    <button class="w-6 h-6 rounded-full bg-green-500 border-2 border-gray-300 hover:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-500" data-color="green" title="Green"></button>
+                                </div>
+                            </div>
+                            
+                            <!-- Quantity Selection -->
+                            <div class="mt-3">
+                                <p class="text-sm text-gray-600 mb-2">Quantity:</p>
+                                <div class="flex items-center space-x-2">
+                                    <button class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-gray-600 font-bold" onclick="decreaseQuantity('dress2')">-</button>
+                                    <span id="quantity-dress2" class="w-8 text-center font-semibold">1</span>
+                                    <button class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-gray-600 font-bold" onclick="increaseQuantity('dress2')">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between mt-4">
+                            <p class="text-2xl font-bold text-gray-900">$59.99</p>
+                            <button onclick="addToCart('dress2', 'Blue Party Dress', 59.99, 'blue')" class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold rounded-full hover:from-purple-700 hover:to-pink-700 transition-all duration-300 transform hover:scale-105">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="group relative bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                    <div class="aspect-h-1 aspect-w-1 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-yellow-100 to-orange-100 lg:aspect-none group-hover:opacity-90 lg:h-80">
+                        <img src="{% static 'images/shoes1.jpg' %}" alt="Fashion Shoes" class="h-full w-full object-cover object-center lg:h-full lg:w-full transition-transform duration-300 group-hover:scale-110">
+                    </div>
+                    <div class="p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-2">Trendy Shoes</h3>
+                            <p class="text-sm text-purple-600 font-medium">Shoes</p>
+                            
+                            <!-- Color Selection -->
+                            <div class="mt-3">
+                                <p class="text-sm text-gray-600 mb-2">Choose Color:</p>
+                                <div class="flex space-x-2">
+                                    <button class="w-6 h-6 rounded-full bg-black border-2 border-gray-300 hover:border-black focus:outline-none focus:ring-2 focus:ring-black" data-color="black" title="Black"></button>
+                                    <button class="w-6 h-6 rounded-full bg-white border-2 border-gray-300 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400" data-color="white" title="White"></button>
+                                    <button class="w-6 h-6 rounded-full bg-yellow-500 border-2 border-gray-300 hover:border-yellow-600 focus:outline-none focus:ring-2 focus:ring-yellow-500" data-color="yellow" title="Yellow"></button>
+                                </div>
+                            </div>
+                            
+                            <!-- Quantity Selection -->
+                            <div class="mt-3">
+                                <p class="text-sm text-gray-600 mb-2">Quantity:</p>
+                                <div class="flex items-center space-x-2">
+                                    <button class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-gray-600 font-bold" onclick="decreaseQuantity('shoes1')">-</button>
+                                    <span id="quantity-shoes1" class="w-8 text-center font-semibold">1</span>
+                                    <button class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-gray-600 font-bold" onclick="increaseQuantity('shoes1')">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between mt-4">
+                            <p class="text-2xl font-bold text-gray-900">$39.99</p>
+                            <button onclick="addToCart('shoes1', 'Trendy Shoes', 39.99, 'black')" class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold rounded-full hover:from-purple-700 hover:to-pink-700 transition-all duration-300 transform hover:scale-105">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Cart functionality
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+function increaseQuantity(productId) {
+    const quantityElement = document.getElementById(`quantity-${productId}`);
+    let quantity = parseInt(quantityElement.textContent);
+    if (quantity < 10) {
+        quantity++;
+        quantityElement.textContent = quantity;
+    }
+}
+
+function decreaseQuantity(productId) {
+    const quantityElement = document.getElementById(`quantity-${productId}`);
+    let quantity = parseInt(quantityElement.textContent);
+    if (quantity > 1) {
+        quantity--;
+        quantityElement.textContent = quantity;
+    }
+}
+
+function addToCart(productId, productName, price, selectedColor) {
+    const quantityElement = document.getElementById(`quantity-${productId}`);
+    const quantity = parseInt(quantityElement.textContent);
+    
+    const cartItem = {
+        id: productId,
+        name: productName,
+        price: price,
+        color: selectedColor,
+        quantity: quantity
+    };
+    
+    // Check if item already exists in cart
+    const existingItemIndex = cart.findIndex(item => item.id === productId && item.color === selectedColor);
+    
+    if (existingItemIndex > -1) {
+        cart[existingItemIndex].quantity += quantity;
+    } else {
+        cart.push(cartItem);
+    }
+    
+    localStorage.setItem('cart', JSON.stringify(cart));
+    
+    // Show success message
+    showNotification(`${productName} (${selectedColor}) added to cart!`);
+    
+    // Update cart count in navigation
+    updateCartCount();
+}
+
+function showNotification(message) {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    // Show notification
+    setTimeout(() => {
+        notification.classList.remove('translate-x-full');
+    }, 100);
+    
+    // Hide notification after 3 seconds
+    setTimeout(() => {
+        notification.classList.add('translate-x-full');
+        setTimeout(() => {
+            document.body.removeChild(notification);
+        }, 300);
+    }, 3000);
+}
+
+function updateCartCount() {
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const cartLink = document.querySelector('a[href*="cart"]');
+    if (cartLink) {
+        cartLink.innerHTML = `🛒 Cart (${totalItems})`;
+    }
+}
+
+// Color selection functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Add click handlers for color selection
+    document.querySelectorAll('[data-color]').forEach(button => {
+        button.addEventListener('click', function() {
+            // Remove active class from siblings
+            this.parentElement.querySelectorAll('[data-color]').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-offset-2');
+            });
+            // Add active class to clicked button
+            this.classList.add('ring-2', 'ring-offset-2');
+        });
+    });
+    
+    // Initialize cart count
+    updateCartCount();
+});
+</script>
+{% endblock %}

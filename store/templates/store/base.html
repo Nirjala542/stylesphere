@@ -1,0 +1,154 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleSphere - {% block title %}{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white/95 backdrop-blur-sm shadow-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex space-x-8">
+                    <div>
+                        <a href="{% url 'home' %}" class="flex items-center py-4 px-2">
+                            <span class="font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent text-2xl">StyleSphere</span>
+                        </a>
+                    </div>
+                    <div class="hidden md:flex items-center space-x-1">
+                        <a href="{% url 'home' %}" class="py-4 px-3 text-gray-700 hover:text-purple-600 transition duration-300 font-medium">Home</a>
+                        <a href="#products" class="py-4 px-3 text-gray-700 hover:text-purple-600 transition duration-300 font-medium">Products</a>
+                        <!-- Categories Dropdown -->
+                        <div class="relative group">
+                            <button class="py-4 px-3 text-gray-700 hover:text-purple-600 transition duration-300 font-medium flex items-center">
+                                Categories <span class="ml-1 text-xs">▼</span>
+                            </button>
+                            <div class="absolute left-0 mt-0 w-48 bg-white rounded-xl shadow-lg py-2 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform group-hover:translate-y-2">
+                                {% for category in categories %}
+                                    <a href="{% url 'category_products' category.slug %}" class="block px-4 py-2 text-gray-700 hover:bg-purple-50 hover:text-purple-600 transition-colors">{{ category.name }}</a>
+                                {% empty %}
+                                    <span class="block px-4 py-2 text-gray-500">No categories yet.</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="{% url 'cart' %}" class="py-2 px-4 font-medium text-gray-700 rounded-full hover:bg-purple-50 hover:text-purple-600 transition duration-300">🛒 Cart</a>
+                    {% if user.is_authenticated %}
+                        <!-- Profile Dropdown -->
+                        <div class="relative group">
+                            <button class="flex items-center space-x-2 py-2 px-4 font-medium text-white bg-gradient-to-r from-purple-600 to-pink-600 rounded-full hover:from-purple-700 hover:to-pink-700 transition duration-300">
+                                <span class="text-lg">👤</span>
+                                <span>{{ user.first_name|default:user.username }}</span>
+                                <span class="text-sm">▼</span>
+                            </button>
+                            <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-2 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
+                                <a href="{% url 'profile' %}" class="block px-4 py-2 text-gray-700 hover:bg-purple-50 hover:text-purple-600 transition-colors">👤 My Profile</a>
+                                <a href="{% url 'cart' %}" class="block px-4 py-2 text-gray-700 hover:bg-purple-50 hover:text-purple-600 transition-colors">🛒 My Cart</a>
+                                <a href="{% url 'orders' %}" class="block px-4 py-2 text-gray-700 hover:bg-purple-50 hover:text-purple-600 transition-colors">📦 Orders</a>
+                                <hr class="my-2">
+                                <a href="{% url 'logout' %}" class="block px-4 py-2 text-red-600 hover:bg-red-50 transition-colors">🚪 Logout</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="py-2 px-4 font-medium text-gray-700 rounded-full hover:bg-purple-50 hover:text-purple-600 transition duration-300">Log In</a>
+                        <a href="{% url 'signup' %}" class="py-2 px-4 font-medium text-white bg-gradient-to-r from-purple-600 to-pink-600 rounded-full hover:from-purple-700 hover:to-pink-700 transition duration-300">Sign Up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="fixed top-20 right-4 z-50 space-y-2">
+            {% for message in messages %}
+                <div class="max-w-sm bg-white rounded-lg shadow-lg border-l-4 {% if message.tags == 'error' %}border-red-500{% else %}border-green-500{% endif %} p-4 transform transition-all duration-300 translate-x-full" id="message-{{ forloop.counter }}">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            {% if message.tags == 'error' %}
+                                <span class="text-red-500 text-xl">❌</span>
+                            {% else %}
+                                <span class="text-green-500 text-xl">✅</span>
+                            {% endif %}
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-medium {% if message.tags == 'error' %}text-red-800{% else %}text-green-800{% endif %}">
+                                {{ message }}
+                            </p>
+                        </div>
+                        <div class="ml-auto pl-3">
+                            <button onclick="closeMessage('message-{{ forloop.counter }}')" class="text-gray-400 hover:text-gray-600">
+                                <span class="sr-only">Close</span>
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Content -->
+    <div class="relative">
+        <!-- Simple Gradient Background -->
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"></div>
+        
+        <!-- Subtle Pattern -->
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 25% 25%, rgba(147, 51, 234, 0.1) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);"></div>
+        
+        <div class="relative z-10">
+        {% block content %}
+        {% endblock %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 text-white">
+        <div class="container mx-auto px-6 py-8">
+            <div class="flex justify-center items-center">
+                <div class="text-center">
+                    <h3 class="text-xl font-bold mb-2">StyleSphere</h3>
+                    <p class="text-purple-100 text-sm">&copy; 2025 StyleSphere. All rights reserved.</p>
+                    <p class="text-purple-200 text-xs mt-1">Express Your Style, Define Your Fashion</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Message animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show messages with animation
+            const messages = document.querySelectorAll('[id^="message-"]');
+            messages.forEach((message, index) => {
+                setTimeout(() => {
+                    message.classList.remove('translate-x-full');
+                }, 100 + (index * 100));
+                
+                // Auto hide after 5 seconds
+                setTimeout(() => {
+                    closeMessage(message.id);
+                }, 5000);
+            });
+        });
+
+        function closeMessage(messageId) {
+            const message = document.getElementById(messageId);
+            if (message) {
+                message.classList.add('translate-x-full');
+                setTimeout(() => {
+                    message.remove();
+                }, 300);
+            }
+        }
+    </script>
+</body>
+</html>

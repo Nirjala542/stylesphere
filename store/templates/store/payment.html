@@ -1,0 +1,314 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Payment{% endblock %}
+
+{% block content %}
+{% if not cart_items %}
+<div class="bg-gradient-to-br from-white/80 to-purple-50/80 backdrop-blur-sm min-h-screen flex items-center justify-center">
+    <div class="text-center">
+        <div class="text-6xl mb-4">🛒</div>
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">Your Cart is Empty</h2>
+        <p class="text-gray-600 mb-6">Add some items to your cart before proceeding to payment</p>
+        <a href="{% url 'home' %}" class="inline-block bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-colors">
+            Continue Shopping
+        </a>
+    </div>
+</div>
+{% else %}
+<div class="bg-gradient-to-br from-white/80 to-purple-50/80 backdrop-blur-sm min-h-screen">
+    <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">💳 Payment</h1>
+            <p class="mt-4 text-lg text-gray-600">Complete your order with secure payment</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Order Summary -->
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Order Summary</h2>
+                
+                <div class="space-y-4 mb-6">
+                    {% for item in cart_items %}
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <div class="flex items-center space-x-4">
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-16 h-16 object-cover rounded-lg">
+                            {% endif %}
+                            <div>
+                                <h4 class="font-semibold text-gray-900">{{ item.product.name }}</h4>
+                                <p class="text-sm text-gray-600">Qty: {{ item.quantity }}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold text-gray-900">₹{{ item.get_total_price }}</p>
+                            <p class="text-sm text-gray-600">₹{{ item.product.price }} each</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="border-t pt-4">
+                    <div class="flex justify-between items-center text-lg font-semibold">
+                        <span>Total Amount:</span>
+                        <span class="text-2xl text-purple-600">₹{{ total }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Methods -->
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Choose Payment Method</h2>
+                
+                <div class="space-y-4">
+                    <!-- Cash Payment Option -->
+                    <div class="border-2 border-gray-200 rounded-xl p-4 hover:border-purple-500 transition-colors cursor-pointer payment-option" data-method="cash">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <span class="text-2xl">💵</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900">Cash on Delivery</h3>
+                                <p class="text-sm text-gray-600">Pay when your order arrives</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bank Transfer Option -->
+                    <div class="border-2 border-gray-200 rounded-xl p-4 hover:border-purple-500 transition-colors cursor-pointer payment-option" data-method="bank">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                <span class="text-2xl">🏦</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900">Bank Transfer</h3>
+                                <p class="text-sm text-gray-600">Transfer to our bank account</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- UPI Payment Option -->
+                    <div class="border-2 border-gray-200 rounded-xl p-4 hover:border-purple-500 transition-colors cursor-pointer payment-option" data-method="upi">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                <span class="text-2xl">📱</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900">UPI Payment</h3>
+                                <p class="text-sm text-gray-600">Pay via UPI apps</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Details (Hidden by default) -->
+                <div id="payment-details" class="mt-6 hidden">
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Payment Details</h3>
+                        <div id="cash-details" class="hidden">
+                            <p class="text-gray-700 mb-2">💰 <strong>Cash on Delivery</strong></p>
+                            <p class="text-sm text-gray-600">You will pay <span id="cash-amount" class="font-semibold">$0.00</span> when your order arrives.</p>
+                        </div>
+                        <div id="bank-details" class="hidden">
+                            <p class="text-gray-700 mb-2">🏦 <strong>Bank Transfer Details</strong></p>
+                            <div class="text-sm text-gray-600 space-y-1">
+                                <p><strong>Account Name:</strong> StyleSphere Fashion</p>
+                                <p><strong>Account Number:</strong> 1234567890</p>
+                                <p><strong>IFSC Code:</strong> SBIN0001234</p>
+                                <p><strong>Amount:</strong> <span id="bank-amount" class="font-semibold">$0.00</span></p>
+                            </div>
+                        </div>
+                        <div id="upi-details" class="hidden">
+                            <p class="text-gray-700 mb-2">📱 <strong>UPI Payment</strong></p>
+                            <div class="text-sm text-gray-600 space-y-1">
+                                <p><strong>UPI ID:</strong> stylesphere@paytm</p>
+                                <p><strong>Amount:</strong> <span id="upi-amount" class="font-semibold">$0.00</span></p>
+                                <p class="text-xs text-gray-500">Scan QR code or use UPI ID to pay</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Form -->
+                <form method="POST" class="mt-8 space-y-6">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        <div>
+                            <label for="full_name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                            <input type="text" name="full_name" id="full_name" required
+                                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                        </div>
+                        
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                            <input type="email" name="email" id="email" required
+                                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                        </div>
+                        
+                        <div>
+                            <label for="address" class="block text-sm font-medium text-gray-700">Delivery Address</label>
+                            <textarea name="address" id="address" rows="3" required
+                                      class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                            <input type="tel" name="phone" id="phone" required
+                                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-4 px-6 rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 transform hover:scale-105">
+                        Place Order
+                    </button>
+                    
+                    <a href="{% url 'cart' %}" class="block w-full text-center border-2 border-gray-300 text-gray-700 py-3 px-6 rounded-xl text-lg font-medium hover:bg-gray-50 transition-colors">
+                        Back to Cart
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+let selectedPaymentMethod = null;
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+// Load cart data
+document.addEventListener('DOMContentLoaded', function() {
+    loadOrderSummary();
+    setupPaymentOptions();
+});
+
+function loadOrderSummary() {
+    const orderItemsContainer = document.getElementById('order-items');
+    const totalAmountElement = document.getElementById('total-amount');
+    
+    if (cart.length === 0) {
+        orderItemsContainer.innerHTML = '<p class="text-gray-500 text-center py-8">No items in cart</p>';
+        totalAmountElement.textContent = '$0.00';
+        return;
+    }
+    
+    let total = 0;
+    let itemsHtml = '';
+    
+    cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        
+        itemsHtml += `
+            <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                <div>
+                    <h4 class="font-semibold text-gray-900">${item.name}</h4>
+                    <p class="text-sm text-gray-600">Color: ${item.color} | Qty: ${item.quantity}</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-semibold text-gray-900">$${itemTotal.toFixed(2)}</p>
+                </div>
+            </div>
+        `;
+    });
+    
+    orderItemsContainer.innerHTML = itemsHtml;
+    totalAmountElement.textContent = `$${total.toFixed(2)}`;
+    
+    // Update payment amounts
+    document.getElementById('cash-amount').textContent = `$${total.toFixed(2)}`;
+    document.getElementById('bank-amount').textContent = `$${total.toFixed(2)}`;
+    document.getElementById('upi-amount').textContent = `$${total.toFixed(2)}`;
+}
+
+function setupPaymentOptions() {
+    const paymentOptions = document.querySelectorAll('.payment-option');
+    const proceedBtn = document.getElementById('proceed-btn');
+    const paymentDetails = document.getElementById('payment-details');
+    
+    paymentOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            // Remove selected class from all options
+            paymentOptions.forEach(opt => {
+                opt.classList.remove('border-purple-500', 'bg-purple-50');
+                opt.classList.add('border-gray-200');
+            });
+            
+            // Add selected class to clicked option
+            this.classList.remove('border-gray-200');
+            this.classList.add('border-purple-500', 'bg-purple-50');
+            
+            selectedPaymentMethod = this.dataset.method;
+            proceedBtn.disabled = false;
+            proceedBtn.textContent = 'Proceed with Payment';
+            
+            // Show payment details
+            paymentDetails.classList.remove('hidden');
+            showPaymentDetails(selectedPaymentMethod);
+        });
+    });
+    
+    proceedBtn.addEventListener('click', function() {
+        if (selectedPaymentMethod) {
+            processPayment();
+        }
+    });
+}
+
+function showPaymentDetails(method) {
+    // Hide all payment detail sections
+    document.getElementById('cash-details').classList.add('hidden');
+    document.getElementById('bank-details').classList.add('hidden');
+    document.getElementById('upi-details').classList.add('hidden');
+    
+    // Show selected payment details
+    document.getElementById(method + '-details').classList.remove('hidden');
+}
+
+function processPayment() {
+    if (selectedPaymentMethod === 'cash') {
+        // Cash payment - show success
+        showSuccessMessage('🎉 Payment Successful! Your order has been placed. You will pay ₹' + getTotalAmount() + ' when the order arrives. Delivery will be made within 2-3 business days.');
+    } else if (selectedPaymentMethod === 'bank') {
+        // Bank transfer - show details
+        showSuccessMessage('🏦 Bank Transfer Details Sent! Please transfer ₹' + getTotalAmount() + ' to our bank account. Order will be confirmed after payment verification.');
+    } else if (selectedPaymentMethod === 'upi') {
+        // UPI payment - show details
+        showSuccessMessage('📱 UPI Payment Details Sent! Please complete UPI payment of ₹' + getTotalAmount() + '. Order will be confirmed after payment verification.');
+    }
+    
+    // Clear cart after successful payment
+    localStorage.removeItem('cart');
+    
+    // Redirect to home after 5 seconds
+    setTimeout(() => {
+        window.location.href = "{% url 'home' %}";
+    }, 5000);
+}
+
+function getTotalAmount() {
+    const totalElement = document.getElementById('total-amount');
+    return totalElement ? totalElement.textContent.replace('$', '') : '0.00';
+}
+
+function showSuccessMessage(message) {
+    const successDiv = document.createElement('div');
+    successDiv.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+    successDiv.innerHTML = `
+        <div class="bg-white rounded-2xl p-8 max-w-lg mx-4 text-center shadow-2xl">
+            <div class="text-6xl mb-4">🎉</div>
+            <h3 class="text-3xl font-bold text-gray-900 mb-4">Payment Successful!</h3>
+            <p class="text-gray-600 mb-6 text-lg">${message}</p>
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+                <p class="text-green-800 font-semibold">Order Confirmation</p>
+                <p class="text-green-700 text-sm">Your order has been received and is being processed.</p>
+            </div>
+            <div class="text-sm text-gray-500">
+                Redirecting to home page in 5 seconds...
+            </div>
+        </div>
+    `;
+    document.body.appendChild(successDiv);
+}
+</script>
+{% endblock %}

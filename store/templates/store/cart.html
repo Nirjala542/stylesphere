@@ -1,0 +1,241 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-br from-white/80 to-purple-50/80 backdrop-blur-sm">
+    {% csrf_token %}
+    <div class="mx-auto max-w-2xl px-4 pb-24 pt-16 sm:px-6 lg:max-w-7xl lg:px-8">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">🛒 Shopping Cart</h1>
+            <p class="mt-2 text-lg text-purple-600" id="cart-item-count">0 items in your cart</p>
+        </div>
+
+        <div id="cart-content">
+            <!-- Cart items will be loaded here by JavaScript -->
+        </div>
+    </div>
+                        </div>
+
+<script>
+// Load cart from localStorage
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+// Load cart content on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadCartContent();
+});
+
+function loadCartContent() {
+    const cartContent = document.getElementById('cart-content');
+    const cartItemCount = document.getElementById('cart-item-count');
+    
+    if (cart.length === 0) {
+        // Empty cart
+        cartContent.innerHTML = `
+            <div class="text-center py-16">
+                <div class="text-6xl mb-4">🛒</div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">Your cart is empty</h3>
+                <p class="text-gray-600 mb-8">Looks like you haven't added any items to your cart yet.</p>
+                <a href="{% url 'home' %}" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-lg font-semibold rounded-xl hover:from-purple-700 hover:to-pink-700 transition-all duration-300 transform hover:scale-105">
+                    Start Shopping
+                </a>
+            </div>
+        `;
+        cartItemCount.textContent = '0 items in your cart';
+        return;
+    }
+    
+    // Calculate totals
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    
+    // Update item count
+    cartItemCount.textContent = `${totalItems} item${totalItems !== 1 ? 's' : ''} in your cart`;
+    
+    // Generate cart HTML
+    let cartItemsHtml = '';
+    cart.forEach((item, index) => {
+        const itemTotal = item.price * item.quantity;
+        cartItemsHtml += `
+            <div class="flex py-6 bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-shadow mb-4">
+                <div class="flex-shrink-0">
+                    <img src="/static/images/${item.id}.jpg" alt="${item.name}" class="h-24 w-24 rounded-xl object-cover object-center sm:h-32 sm:w-32">
+                </div>
+                        <div class="ml-4 flex flex-1 flex-col justify-between sm:ml-6">
+                            <div class="relative pr-9 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:pr-0">
+                                <div>
+                            <h3 class="text-lg font-semibold text-gray-900">${item.name}</h3>
+                            <p class="mt-1 text-sm text-purple-600 font-medium">Color: ${item.color}</p>
+                            <p class="mt-2 text-xl font-bold text-gray-900">$${item.price.toFixed(2)}</p>
+                        </div>
+                        <div class="mt-4 sm:mt-0 sm:pr-9">
+                            <div class="flex items-center space-x-3">
+                                <label class="text-sm font-medium text-gray-700">Qty:</label>
+                                <div class="flex items-center space-x-2">
+                                    <button onclick="updateQuantity(${index}, -1)" class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-gray-600 font-bold">-</button>
+                                    <span class="w-8 text-center font-semibold">${item.quantity}</span>
+                                    <button onclick="updateQuantity(${index}, 1)" class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-gray-600 font-bold">+</button>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <button onclick="removeItem(${index})" class="text-red-600 hover:text-red-800 text-sm font-medium transition-colors">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="text-sm text-gray-500">
+                            Subtotal: <span class="font-semibold text-lg text-gray-900">$${itemTotal.toFixed(2)}</span>
+                                    </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500">Total for ${item.quantity} item${item.quantity !== 1 ? 's' : ''}:</div>
+                            <div class="text-xl font-bold text-purple-600">$${itemTotal.toFixed(2)}</div>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+        `;
+    });
+    
+    // Order summary
+    const orderSummaryHtml = `
+        <div class="mt-16 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-600 text-white px-6 py-8">
+            <h2 class="text-2xl font-bold mb-6">Order Summary</h2>
+            <dl class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <dt class="text-purple-100">Items (${totalItems})</dt>
+                    <dd class="font-medium">$${totalAmount.toFixed(2)}</dd>
+                </div>
+                    <div class="flex items-center justify-between">
+                    <dt class="text-purple-100">Shipping</dt>
+                    <dd class="font-medium">Free</dd>
+                    </div>
+                <div class="flex items-center justify-between border-t border-purple-400 pt-4">
+                    <dt class="text-xl font-bold">Total</dt>
+                    <dd class="text-2xl font-bold">$${totalAmount.toFixed(2)}</dd>
+                    </div>
+                </dl>
+            <div class="mt-8 space-y-4">
+                <button onclick="proceedToPayment()" class="block w-full text-center rounded-xl bg-white text-purple-600 px-6 py-4 text-lg font-semibold shadow-lg hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-purple-600 transition-all duration-300 transform hover:scale-105">
+                    Proceed to Checkout
+                </button>
+                <a href="{% url 'home' %}" class="block w-full text-center rounded-xl border-2 border-white text-white px-6 py-3 text-lg font-medium hover:bg-white hover:text-purple-600 transition-all duration-300">
+                    Continue Shopping
+                </a>
+            </div>
+        </div>
+    `;
+    
+    cartContent.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 lg:gap-8">
+            <div class="lg:col-span-7">
+                ${cartItemsHtml}
+                </div>
+            <div class="lg:col-span-5">
+                ${orderSummaryHtml}
+        </div>
+    </div>
+    `;
+}
+
+function updateQuantity(index, change) {
+    cart[index].quantity += change;
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+    }
+    localStorage.setItem('cart', JSON.stringify(cart));
+    loadCartContent();
+}
+
+function removeItem(index) {
+    if (confirm('Remove this item from cart?')) {
+        cart.splice(index, 1);
+        localStorage.setItem('cart', JSON.stringify(cart));
+        loadCartContent();
+    }
+}
+
+async function proceedToPayment() {
+    // Show modal to collect delivery details before creating order
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+    modal.innerHTML = `
+        <div class="bg-white rounded-2xl p-6 max-w-xl w-full mx-4">
+            <h3 class="text-2xl font-semibold mb-4">Delivery & Contact Details</h3>
+            <div class="space-y-3">
+                <input id="modal-full_name" placeholder="Full name" class="w-full px-3 py-2 border rounded" />
+                <input id="modal-email" placeholder="Email" class="w-full px-3 py-2 border rounded" />
+                <textarea id="modal-address" placeholder="Delivery address" class="w-full px-3 py-2 border rounded" rows="3"></textarea>
+                <input id="modal-phone" placeholder="Phone number" class="w-full px-3 py-2 border rounded" />
+            </div>
+            <div class="mt-4 flex justify-end space-x-3">
+                <button id="modal-cancel" class="px-4 py-2 rounded border">Cancel</button>
+                <button id="modal-submit" class="px-4 py-2 rounded bg-purple-600 text-white">Place Order</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    document.getElementById('modal-cancel').addEventListener('click', () => modal.remove());
+
+    document.getElementById('modal-submit').addEventListener('click', async () => {
+        const full_name = document.getElementById('modal-full_name').value.trim();
+        const email = document.getElementById('modal-email').value.trim();
+        const address = document.getElementById('modal-address').value.trim();
+        const phone = document.getElementById('modal-phone').value.trim();
+        const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+        if (!address) {
+            alert('Please enter a delivery address.');
+            return;
+        }
+
+        try {
+            const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+            const csrfToken = csrfInput ? csrfInput.value : '';
+
+            const resp = await fetch(window.location.href, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ full_name, email, address, phone, total_amount: total })
+            });
+
+            const data = await resp.json();
+            modal.remove();
+
+            if (data.success) {
+                // show simple confirmation and clear local cart
+                const successDiv = document.createElement('div');
+                successDiv.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                successDiv.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 max-w-lg mx-4 text-center shadow-2xl">
+                        <div class="text-6xl mb-4">✨</div>
+                        <h3 class="text-3xl font-bold text-gray-900 mb-4">Order Confirmed!</h3>
+                        <p class="text-gray-600 mb-6 text-lg">${data.message}</p>
+                        <div class="flex justify-center space-x-4">
+                            <a href="${data.redirect_url}" class="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">View Orders</a>
+                            <a href="{% url 'home' %}" class="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">Continue Shopping</a>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(successDiv);
+
+                cart = [];
+                localStorage.removeItem('cart');
+                loadCartContent();
+            } else {
+                alert('Could not place order. Please try again.');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error placing order.');
+        }
+    });
+}
+</script>
+{% endblock %}

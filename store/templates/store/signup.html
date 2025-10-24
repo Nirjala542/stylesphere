@@ -1,0 +1,207 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Sign Up{% endblock %}
+
+{% block head_extras %}
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-database-compat.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Signup Card -->
+        <div class="bg-white rounded-3xl shadow-2xl p-8">
+            <div class="text-center">
+                <div class="mx-auto h-16 w-16 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center mb-6">
+                    <span class="text-2xl text-white">✨</span>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Join StyleSphere!</h2>
+                <p class="text-gray-600 mb-8">Create your account and start shopping</p>
+            </div>
+
+            <!-- Signup Form -->
+            <form action="{% url 'signup' %}" method="POST" class="mt-8 space-y-6">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="first_name" class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                        <input id="first_name" name="first_name" type="text" required 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                               placeholder="First name">
+                    </div>
+                    <div>
+                        <label for="last_name" class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                        <input id="last_name" name="last_name" type="text" required 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                               placeholder="Last name">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input id="username" name="username" type="text" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                           placeholder="Choose a username">
+                </div>
+
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                    <input id="email" name="email" type="email" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                           placeholder="Enter your email">
+                </div>
+
+                <div>
+                    <label for="password1" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input id="password1" name="password1" type="password" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                           placeholder="Create a password">
+                </div>
+
+                <div>
+                    <label for="password2" class="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+                    <input id="password2" name="password2" type="password" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                           placeholder="Confirm your password">
+                </div>
+
+                <div class="flex items-center">
+                    <input id="terms" name="terms" type="checkbox" required 
+                           class="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 rounded">
+                    <label for="terms" class="ml-2 block text-sm text-gray-700">
+                        I agree to the 
+                        <a href="#" class="text-purple-600 hover:text-purple-500 font-medium">Terms of Service</a> 
+                        and 
+                        <a href="#" class="text-purple-600 hover:text-purple-500 font-medium">Privacy Policy</a>
+                    </label>
+                </div>
+
+                <div>
+                    <button type="submit" 
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-lg font-semibold text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-all duration-300 transform hover:scale-105">
+                        Create Account
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-gray-600">
+                        Already have an account? 
+                        <a href="{% url 'login' %}" class="font-medium text-purple-600 hover:text-purple-500 transition-colors">
+                            Sign in here
+                        </a>
+                    </p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Benefits -->
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4 text-center">Why Join StyleSphere?</h3>
+            <div class="space-y-3 text-sm text-gray-600">
+                <div class="flex items-center">
+                    <span class="text-green-500 mr-3">✓</span>
+                    <span>Exclusive discounts and offers</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-green-500 mr-3">✓</span>
+                    <span>Track your order history</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-green-500 mr-3">✓</span>
+                    <span>Save items to wishlist</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-green-500 mr-3">✓</span>
+                    <span>Fast and secure checkout</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Firebase configuration
+const firebaseConfig = {
+    apiKey: "AIzaSyCZviazGFiReHJyXDFABkRvbeknLzddcxM",
+    authDomain: "stylesphere-9.firebaseapp.com",
+    projectId: "stylesphere-9",
+    storageBucket: "stylesphere-9.firebasestorage.app",
+    messagingSenderId: "633744162727",
+    appId: "1:633744162727:web:616570eb76ec046a82c082",
+    measurementId: "G-0329YTF71R"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+
+document.addEventListener('DOMContentLoaded', function() {
+    const password1 = document.getElementById('password1');
+    const password2 = document.getElementById('password2');
+    const signupForm = document.querySelector('form');
+    
+    function validatePasswords() {
+        if (password1.value !== password2.value) {
+            password2.setCustomValidity('Passwords do not match');
+        } else {
+            password2.setCustomValidity('');
+        }
+    }
+    
+    password1.addEventListener('change', validatePasswords);
+    password2.addEventListener('keyup', validatePasswords);
+    
+    // Add interactive effects
+    const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="password"]');
+    
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('transform', 'scale-105');
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.classList.remove('transform', 'scale-105');
+        });
+    });
+
+    // Handle form submission with Firebase
+    signupForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password1').value;
+        const firstName = document.getElementById('first_name').value;
+        const lastName = document.getElementById('last_name').value;
+        const username = document.getElementById('username').value;
+        
+        // Create user in Firebase Authentication
+        firebase.auth().createUserWithEmailAndPassword(email, password)
+            .then((userCredential) => {
+                // Get the user
+                const user = userCredential.user;
+                
+                // Store additional user data in Firebase Realtime Database
+                return firebase.database().ref('users/' + user.uid).set({
+                    firstName: firstName,
+                    lastName: lastName,
+                    username: username,
+                    email: email
+                });
+            })
+            .then(() => {
+                // After successful Firebase signup and data storage, submit the form to Django
+                this.submit();
+            })
+            .catch((error) => {
+                console.error('Firebase Error:', error);
+                alert('Error creating account: ' + error.message);
+            });
+    });
+});
+</script>
+{% endblock %}
